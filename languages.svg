@@ -1,137 +1,103 @@
-<svg id="gh-dark-mode-only" width="360" height="210" xmlns="http://www.w3.org/2000/svg">
+<svg width="420" height="200" viewBox="0 0 420 200" xmlns="http://www.w3.org/2000/svg">
 <style>
 svg {
-  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif, Apple Color Emoji, Segoe UI Emoji;
-  font-size: 14px;
-  line-height: 21px;
-}
-
-#background {
-  width: calc(100% - 10px);
-  height: calc(100% - 10px);
-  fill: white;
-  stroke: rgb(225, 228, 232);
-  stroke-width: 1px;
-  rx: 6px;
-  ry: 6px;
-}
-
-#gh-dark-mode-only:target #background {
-  fill: #0d1117;
-  stroke-width: 0.5px;
+  font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Helvetica, Arial, sans-serif;
 }
 
 foreignObject {
-  width: calc(100% - 10px - 32px);
-  height: calc(100% - 10px - 24px);
+  width: 388px;
+  height: 168px;
+}
+
+.wrap {
+  height: 168px;
+  overflow: hidden;
+  color: #f1f1f1;
 }
 
 h2 {
-  margin-top: 0;
-  margin-bottom: 0.75em;
-  line-height: 24px;
-  font-size: 16px;
+  margin: 0;
+  font-size: 15px;
   font-weight: 600;
-  color: rgb(36, 41, 46);
-  fill: rgb(36, 41, 46);
+  line-height: 20px;
+  color: #f1f1f1;
 }
 
-#gh-dark-mode-only:target h2 {
-  color: #c9d1d9;
-  fill: #c9d1d9;
-}
-
-ul {
-  list-style: none;
-  padding-left: 0;
-  margin-top: 0;
-  margin-bottom: 0;
-}
-
-li {
-  display: inline-flex;
-  font-size: 12px;
-  margin-right: 1ch;
-  align-items: center;
-  flex-wrap: nowrap;
-  transform: translateX(-500%);
-  animation: slideIn 2s ease-in-out forwards;
-}
-
-@keyframes slideIn {
-  to {
-    transform: translateX(0);
-  }
-}
-
-div.ellipsis {
-  height: 176px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.octicon {
-  fill: rgb(88, 96, 105);
-  margin-right: 0.5ch;
-  vertical-align: top;
-}
-
-#gh-dark-mode-only:target .octicon {
-  color: #8b949e;
-  fill: #8b949e;
+.sub {
+  margin: 2px 0 12px 0;
+  font-size: 11px;
+  line-height: 14px;
+  color: #8a8a8a;
 }
 
 .progress {
   display: flex;
   height: 8px;
   overflow: hidden;
-  background-color: rgb(225, 228, 232);
+  background-color: #262626;
   border-radius: 6px;
-  outline: 1px solid transparent;
-  margin-bottom: 1em;
-}
-
-#gh-dark-mode-only:target .progress {
-  background-color: rgba(110, 118, 129, 0.4);
+  margin-bottom: 14px;
 }
 
 .progress-item {
-  outline: 2px solid rgb(225, 228, 232);
-  border-collapse: collapse;
+  outline: 2px solid #0d0d0d;
 }
 
-#gh-dark-mode-only:target .progress-item {
-  outline: 2px solid #393f47;
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-wrap: wrap;
+  row-gap: 6px;
+}
+
+li {
+  display: inline-flex;
+  align-items: center;
+  width: 50%;
+  font-size: 12px;
+  line-height: 16px;
+  opacity: 0;
+  animation: fadeIn 0.6s ease-out forwards;
+}
+
+.octicon {
+  margin-right: 0.5ch;
 }
 
 .lang {
   font-weight: 600;
-  margin-right: 4px;
-  color: rgb(36, 41, 46);
-}
-
-#gh-dark-mode-only:target .lang {
-  color: #c9d1d9;
+  margin-right: 6px;
+  color: #f1f1f1;
 }
 
 .percent {
-  color: rgb(88, 96, 105)
+  color: #9a9a9a;
 }
 
-#gh-dark-mode-only:target .percent {
-  color: #8b949e;
+@keyframes fadeIn {
+  to {
+    opacity: 1;
+  }
 }
 </style>
-<g>
-<rect x="5" y="5" id="background" />
-<g>
-<foreignObject x="21" y="17" width="318" height="176">
-<div xmlns="http://www.w3.org/1999/xhtml" class="ellipsis">
+<defs>
+<linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+<stop offset="0" stop-color="#0d0d0d" />
+<stop offset="1" stop-color="#7a0000" />
+</linearGradient>
+<clipPath id="card"><rect x="0.5" y="0.5" width="419" height="199" rx="8" /></clipPath>
+</defs>
+<rect x="0.5" y="0.5" width="419" height="199" rx="8" fill="#0d0d0d" stroke="#2b1010" />
+<rect x="0" y="0" width="420" height="3" fill="url(#accent)" clip-path="url(#card)" />
+<foreignObject x="16" y="16" width="388" height="168">
+<div xmlns="http://www.w3.org/1999/xhtml" class="wrap">
 
-<h2>Languages Used (By File Size)</h2>
+<h2>Lenguajes más usados</h2>
+<div class="sub">Por tamaño de código en repositorios propios</div>
 
-<div>
-<span class="progress">
+<div class="progress">
 <span style="
   background-color: #3572A5; 
   width: 53.902%;
@@ -196,11 +162,9 @@ div.ellipsis {
   background-color: #878787; 
   width: 0.000%;
 " class="progress-item"></span>
-</span>
 </div>
 
 <ul>
-
 <li style="animation-delay: 150ms;">
   <svg 
       xmlns="http://www.w3.org/2000/svg" 
@@ -538,11 +502,8 @@ div.ellipsis {
   <span class="percent">0.00%</span>
 </li>
 
-
 </ul>
 
 </div>
 </foreignObject>
-</g>
-</g>
 </svg>
