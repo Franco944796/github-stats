@@ -45,6 +45,10 @@ const Args = struct {
     exclude_repos: ?[]const u8 = null,
     exclude_langs: ?[]const u8 = null,
     exclude_private: bool = false,
+    /// Count stars, forks and languages only for repositories owned by the
+    /// user, so that contributing to popular upstream projects does not
+    /// inflate them. Contributions and lines changed are still counted.
+    own_repos_only: bool = false,
     overview_output_file: ?[]const u8 = null,
     languages_output_file: ?[]const u8 = null,
     overview_template: ?[]const u8 = null,
@@ -256,7 +260,13 @@ pub fn main(init: std.process.Init) !void {
         lines_changed: usize = 0,
         views: usize = 0,
         repos: usize = 0,
+        own_repos: usize = 0,
+        external_repos: usize = 0,
+        prs: usize = 0,
+        commits: usize = 0,
     } = .{
+        .prs = stats.pr_contributions,
+        .commits = stats.commit_contributions,
         .contributions = stats.repo_contributions +
             stats.issue_contributions +
             stats.commit_contributions +
@@ -274,11 +284,22 @@ pub fn main(init: std.process.Init) !void {
         {
             continue;
         }
+        const owned = repository.name.len > stats.user.len and
+            repository.name[stats.user.len] == '/' and
+            std.ascii.startsWithIgnoreCase(repository.name, stats.user);
+        aggregate_stats.lines_changed += repository.lines_changed;
+        aggregate_stats.repos += 1;
+        if (owned) {
+            aggregate_stats.own_repos += 1;
+        } else {
+            aggregate_stats.external_repos += 1;
+        }
+        if (args.own_repos_only and !owned) {
+            continue;
+        }
         aggregate_stats.stars += repository.stars;
         aggregate_stats.forks += repository.forks;
-        aggregate_stats.lines_changed += repository.lines_changed;
         aggregate_stats.views += repository.views;
-        aggregate_stats.repos += 1;
         if (repository.languages) |langs| for (langs) |language| {
             if (glob.matchAny(exclude_langs orelse &.{}, language.name)) {
                 continue;
