@@ -604,7 +604,24 @@ fn getLinesChanged(
             // If we're hitting rate limits on this API, just clone the repo
             // locally to compute lines changed
             // https://docs.github.com/en/rest/using-the-rest-api/troubleshooting-the-rest-api?apiVersion=2026-03-10#rate-limit-errors
-            .accepted, .forbidden, .too_many_requests => {
+            // A 5xx from /stats/contributors usually means GitHub could not
+            // compute the stats in time (common for big repositories).
+            // Retrying rarely helps, so clone the repo straight away.
+            .accepted,
+            .forbidden,
+            .too_many_requests,
+            .internal_server_error,
+            .bad_gateway,
+            .service_unavailable,
+            .gateway_timeout,
+            => |status| {
+                const server_error = @intFromEnum(status) >= 500;
+                if (server_error) {
+                    std.log.info(
+                        "GitHub returned {?s} for {s}",
+                        .{ status.phrase(), item.repo.name },
+                    );
+                }
                 item.timestamp =
                     std.Io.Clock.real.now(io).toSeconds() + item.delay;
                 // Note: this actually works way better with a very short delay,
@@ -612,34 +629,32 @@ fn getLinesChanged(
                 const random: std.Random.IoSource = .{ .io = io };
                 item.delay = random.interface().intRangeAtMost(i64, 0, 4);
                 item.retries += 1;
-                if (max_retries) |max| {
-                    if (item.retries <= max) {
-                        try q.push(allocator, item);
-                    } else {
-                        std.log.info(
-                            "Cloning {s} to get lines changed...",
-                            .{item.repo.name},
-                        );
-                        item.repo.lines_changed = git.getLinesChanged(
-                            arena.allocator(),
-                            io,
-                            self.user,
-                            client.token,
-                            item.repo.name,
-                            self.emails,
-                        ) catch |e| switch (e) {
-                            error.GitNotInstalled => 0,
-                            else => return e,
-                        };
-                        std.log.info("Got {d} line{s} changed by {s} in {s}", .{
-                            item.repo.lines_changed,
-                            if (item.repo.lines_changed != 1) "s" else "",
-                            self.user,
-                            item.repo.name,
-                        });
-                    }
-                } else {
+                const give_up = server_error or
+                    if (max_retries) |max| item.retries > max else false;
+                if (!give_up) {
                     try q.push(allocator, item);
+                } else {
+                    std.log.info(
+                        "Cloning {s} to get lines changed...",
+                        .{item.repo.name},
+                    );
+                    item.repo.lines_changed = git.getLinesChanged(
+                        arena.allocator(),
+                        io,
+                        self.user,
+                        client.token,
+                        item.repo.name,
+                        self.emails,
+                    ) catch |e| switch (e) {
+                        error.GitNotInstalled => 0,
+                        else => return e,
+                    };
+                    std.log.info("Got {d} line{s} changed by {s} in {s}", .{
+                        item.repo.lines_changed,
+                        if (item.repo.lines_changed != 1) "s" else "",
+                        self.user,
+                        item.repo.name,
+                    });
                 }
             },
             else => |status| {
