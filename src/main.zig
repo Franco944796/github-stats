@@ -49,6 +49,9 @@ const Args = struct {
     /// user, so that contributing to popular upstream projects does not
     /// inflate them. Contributions and lines changed are still counted.
     own_repos_only: bool = false,
+    /// Skip forks when counting stars, forks and languages, since a fork
+    /// carries someone else's code and stars.
+    exclude_forks: bool = false,
     overview_output_file: ?[]const u8 = null,
     languages_output_file: ?[]const u8 = null,
     overview_template: ?[]const u8 = null,
@@ -159,12 +162,29 @@ fn languages(
             \\
         , .{ (i + 1) * 150, color orelse "#000", language, percent });
     }
+    // Languages are sorted by size, so the first one is the most used.
+    const keys = stats.languages.keys();
+    const top_lang: []const u8 = if (keys.len > 0) keys[0] else "N/A";
+    const top_percent: f64 = if (keys.len == 0 or stats.languages_total == 0)
+        0.0
+    else
+        100 * @as(f64, @floatFromInt(stats.languages.values()[0])) /
+            @as(f64, @floatFromInt(stats.languages_total));
     return templateFill(
         a,
         template,
-        struct { lang_list: []const u8, progress: []const u8 }{
+        struct {
+            lang_list: []const u8,
+            progress: []const u8,
+            top_lang: []const u8,
+            top_color: []const u8,
+            top_percent: []const u8,
+        }{
             .lang_list = try std.mem.concat(a, u8, lang_list),
             .progress = try std.mem.concat(a, u8, progress),
+            .top_lang = top_lang,
+            .top_color = stats.language_colors.get(top_lang) orelse "#ff5c5c",
+            .top_percent = try std.fmt.allocPrint(a, "{d:.2}", .{top_percent}),
         },
     );
 }
@@ -295,6 +315,11 @@ pub fn main(init: std.process.Init) !void {
             aggregate_stats.external_repos += 1;
         }
         if (args.own_repos_only and !owned) {
+            continue;
+        }
+        // Forks of other people's projects are not the user's own code:
+        // their stars, forks and languages would inflate the totals.
+        if (args.exclude_forks and repository.fork) {
             continue;
         }
         aggregate_stats.stars += repository.stars;
