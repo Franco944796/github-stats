@@ -40,8 +40,8 @@
 <div><span class="g">┌──(</span><span class="u">franco㉿kali</span><span class="g">)-[</span><span class="p">~</span><span class="g">]</span></div>
 <div><span class="g">└─</span><span class="u">$</span> <span class="type" style="width: 18ch; animation: type 1.1s steps(18) 0.3s both">./lenguaje --top 1</span></div>
 <div class="show dim" style="animation-delay: 1.5s"># por tamaño de código, sin forks</div>
-<div class="lang show" style="animation-delay: 1.7s"><span class="dot" style="background: #3572A5"></span><span class="name">Python</span><span class="pct">49.22%</span></div>
-<div class="track show" style="animation-delay: 1.7s"><div class="bar" style="width: 49.22%; background: repeating-linear-gradient(90deg, #3572A5 0 8px, transparent 8px 10px)"></div></div>
+<div class="lang show" style="animation-delay: 1.7s"><span class="dot" style="background: #3572A5"></span><span class="name">Python</span><span class="pct">57.52%</span></div>
+<div class="track show" style="animation-delay: 1.7s"><div class="bar" style="width: 57.52%; background: repeating-linear-gradient(90deg, #3572A5 0 8px, transparent 8px 10px)"></div></div>
 </div>
 </foreignObject>
 </svg>
